@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Arsip Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- ═══════════════════════════════════════════
+       GLOBAL STYLES
+  ═══════════════════════════════════════════ -->
+  <style>
+    /* ── Variables ─────────────────────────────── */
+    :root {
+      --sidebar-bg    : #0f1929;
+      --sidebar-hover : #1a2d48;
+      --sidebar-active: #1d4ed8;
+      --accent        : #3b82f6;
+      --accent-dark   : #1d4ed8;
+      --accent-light  : #dbeafe;
+      --success       : #10b981;
+      --danger        : #ef4444;
+      --warning       : #f59e0b;
+      --bg            : #f1f5f9;
+      --card          : #ffffff;
+      --border        : #e2e8f0;
+      --text-main     : #1e293b;
+      --text-muted    : #64748b;
+      --text-light    : #94a3b8;
+      --shadow        : 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md     : 0 4px 16px rgba(0,0,0,.10);
+      --radius        : 10px;
+      --sidebar-w     : 240px;
+      --topbar-h      : 64px;
+      --font          : 'Poppins', sans-serif;
+      --font-mono     : 'Fira Mono', monospace;
+    }
+
+    /* ── Reset ──────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
+    body {
+      font-family: var(--font);
+      background  : var(--bg);
+      color       : var(--text-main);
+      line-height : 1.6;
+      min-height  : 100vh;
+    }
+    a { text-decoration: none; }
+    button { cursor: pointer; font-family: var(--font); }
+    input, select, textarea { font-family: var(--font); }
+    ul { list-style: none; }
+
+    /* ── Utility ────────────────────────────────── */
+    .hidden   { display: none !important; }
+    .flex     { display: flex; }
+    .items-center { align-items: center; }
+    .gap-1    { gap: 8px; }
+    .gap-2    { gap: 16px; }
+    .mt-1     { margin-top: 8px; }
+    .mt-2     { margin-top: 16px; }
+    .w-full   { width: 100%; }
+    .text-sm  { font-size: .8rem; }
+    .text-xs  { font-size: .72rem; }
+    .font-600 { font-weight: 600; }
+    .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* ══════════════════════════════════════════════
+       LOGIN PAGE
+    ══════════════════════════════════════════════ */
+    #loginPage {
+      min-height: 100vh;
+      display    : flex;
+      align-items: center;
+      justify-content: center;
+      background : linear-gradient(135deg, #0f1929 0%, #1d4ed8 100%);
+      padding    : 20px;
+    }
+
+    .login-card {
+      background   : var(--card);
+      border-radius: 16px;
+      padding      : 48px 40px;
+      width        : 100%;
+      max-width    : 420px;
+      box-shadow   : 0 20px 60px rgba(0,0,0,.3);
+      animation    : fadeUp .5s ease;
+    }
+
+    .login-logo {
+      text-align : center;
+      margin-bottom: 32px;
+    }
+    .login-logo .icon {
+      width        : 64px;
+      height       : 64px;
+      background   : linear-gradient(135deg, var(--accent), var(--accent-dark));
+      border-radius: 16px;
+      display      : flex;
+      align-items  : center;
+      justify-content: center;
+      margin       : 0 auto 16px;
+      font-size    : 28px;
+    }
+    .login-logo h1 {
+      font-size  : 1.4rem;
+      font-weight: 700;
+      color      : var(--text-main);
+    }
+    .login-logo p {
+      font-size : .82rem;
+      color     : var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+    .form-group label {
+      display      : block;
+      font-size    : .8rem;
+      font-weight  : 500;
+      color        : var(--text-main);
+      margin-bottom: 6px;
+    }
+    .form-control {
+      width        : 100%;
+      padding      : 10px 14px;
+      border       : 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size    : .88rem;
+      transition   : border-color .2s, box-shadow .2s;
+      outline      : none;
+      background   : #f8fafc;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      box-shadow  : 0 0 0 3px rgba(59,130,246,.15);
+      background  : #fff;
+    }
+    .form-control.error { border-color: var(--danger); }
+
+    .btn {
+      display        : inline-flex;
+      align-items    : center;
+      justify-content: center;
+      gap            : 6px;
+      padding        : 10px 20px;
+      border         : none;
+      border-radius  : 8px;
+      font-size      : .85rem;
+      font-weight    : 500;
+      transition     : all .2s;
+      white-space    : nowrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color     : #fff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .btn-success {
+      background: var(--success);
+      color     : #fff;
+    }
+    .btn-success:hover { filter: brightness(.9); }
+    .btn-danger  {
+      background: var(--danger);
+      color     : #fff;
+    }
+    .btn-danger:hover { filter: brightness(.9); }
+    .btn-warning {
+      background: var(--warning);
+      color     : #fff;
+    }
+    .btn-warning:hover { filter: brightness(.9); }
+    .btn-outline {
+      background: transparent;
+      border    : 1.5px solid var(--border);
+      color     : var(--text-main);
+    }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-sm { padding: 6px 12px; font-size: .78rem; border-radius: 6px; }
+    .btn:disabled { opacity: .6; cursor: not-allowed; transform: none !important; }
+
+    #loginBtn { width: 100%; padding: 12px; font-size: .9rem; font-weight: 600; }
+
+    .login-error {
+      background   : #fee2e2;
+      border       : 1px solid #fca5a5;
+      color        : #b91c1c;
+      border-radius: 8px;
+      padding      : 10px 14px;
+      font-size    : .82rem;
+      margin-bottom: 16px;
+      display      : none;
+    }
+
+    /* ══════════════════════════════════════════════
+       MAIN APP LAYOUT
+    ══════════════════════════════════════════════ */
+    #appPage {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ────────────────────────────────── */
+    .sidebar {
+      width          : var(--sidebar-w);
+      background     : var(--sidebar-bg);
+      min-height     : 100vh;
+      position       : fixed;
+      top            : 0;
+      left           : 0;
+      z-index        : 100;
+      display        : flex;
+      flex-direction : column;
+      transition     : transform .3s ease;
+    }
+
+    .sidebar-header {
+      padding       : 24px 20px 20px;
+      border-bottom : 1px solid rgba(255,255,255,.06);
+    }
+    .sidebar-brand {
+      display    : flex;
+      align-items: center;
+      gap        : 12px;
+    }
+    .brand-icon {
+      width        : 38px;
+      height       : 38px;
+      background   : linear-gradient(135deg, var(--accent), #6366f1);
+      border-radius: 10px;
+      display      : flex;
+      align-items  : center;
+      justify-content: center;
+      font-size    : 18px;
+      flex-shrink  : 0;
+    }
+    .brand-text h2 {
+      font-size  : .88rem;
+      font-weight: 700;
+      color      : #fff;
+      line-height: 1.2;
+    }
+    .brand-text span {
+      font-size  : .7rem;
+      color      : rgba(255,255,255,.45);
+      font-weight: 400;
+    }
+
+    /* Nav menu */
+    .sidebar-nav {
+      flex   : 1;
+      padding: 16px 12px;
+      overflow-y: auto;
+    }
+    .nav-label {
+      font-size    : .64rem;
+      font-weight  : 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color        : rgba(255,255,255,.3);
+      padding      : 8px 8px 6px;
+      margin-top   : 8px;
+    }
+    .nav-item {
+      display      : flex;
+      align-items  : center;
+      gap          : 10px;
+      padding      : 10px 12px;
+      border-radius: 8px;
+      color        : rgba(255,255,255,.6);
+      font-size    : .84rem;
+      font-weight  : 400;
+      cursor       : pointer;
+      transition   : all .18s;
+      user-select  : none;
+      margin-bottom: 2px;
+    }
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color     : rgba(255,255,255,.9);
+    }
+    .nav-item.active {
+      background: var(--accent);
+      color     : #fff;
+      font-weight: 500;
+    }
+    .nav-item .nav-icon {
+      font-size  : 1rem;
+      width      : 20px;
+      text-align : center;
+      flex-shrink: 0;
+    }
+
+    /* Sidebar footer (user info) */
+    .sidebar-footer {
+      padding     : 16px 12px;
+      border-top  : 1px solid rgba(255,255,255,.06);
+    }
+    .user-info-box {
+      display      : flex;
+      align-items  : center;
+      gap          : 10px;
+      padding      : 10px;
+      background   : rgba(255,255,255,.06);
+      border-radius: 8px;
+    }
+    .user-avatar {
+      width        : 34px;
+      height       : 34px;
+      border-radius: 50%;
+      background   : linear-gradient(135deg, var(--accent), #6366f1);
+      display      : flex;
+      align-items  : center;
+      justify-content: center;
+      font-size    : .8rem;
+      font-weight  : 700;
+      color        : #fff;
+      flex-shrink  : 0;
+    }
+    .user-meta { flex: 1; min-width: 0; }
+    .user-meta .name {
+      font-size  : .8rem;
+      font-weight: 600;
+      color      : #fff;
+      white-space: nowrap;
+      overflow   : hidden;
+      text-overflow: ellipsis;
+    }
+    .user-meta .role-badge {
+      display      : inline-block;
+      font-size    : .6rem;
+      font-weight  : 600;
+      padding      : 1px 6px;
+      border-radius: 20px;
+      margin-top   : 2px;
+      text-transform: uppercase;
+    }
+    .badge-superadmin { background: rgba(99,102,241,.3); color: #a5b4fc; }
+    .badge-admin      { background: rgba(16,185,129,.3); color: #6ee7b7; }
+
+    /* Logout button */
+    .btn-logout {
+      width        : 100%;
+      margin-top   : 10px;
+      padding      : 8px;
+      background   : rgba(239,68,68,.15);
+      border       : none;
+      border-radius: 8px;
+      color        : #fca5a5;
+      font-size    : .78rem;
+      font-weight  : 500;
+      cursor       : pointer;
+      transition   : background .2s;
+      display      : flex;
+      align-items  : center;
+      justify-content: center;
+      gap          : 6px;
+    }
+    .btn-logout:hover { background: rgba(239,68,68,.25); }
+
+    /* ── Main Content ───────────────────────────── */
+    .main-content {
+      margin-left: var(--sidebar-w);
+      flex       : 1;
+      display    : flex;
+      flex-direction: column;
+      min-height : 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      height         : var(--topbar-h);
+      background     : var(--card);
+      border-bottom  : 1px solid var(--border);
+      display        : flex;
+      align-items    : center;
+      padding        : 0 24px;
+      position       : sticky;
+      top            : 0;
+      z-index        : 50;
+      justify-content: space-between;
+      box-shadow     : var(--shadow);
+    }
+    .page-title {
+      font-size  : 1.05rem;
+      font-weight: 600;
+      color      : var(--text-main);
+    }
+    .topbar-right {
+      display    : flex;
+      align-items: center;
+      gap        : 12px;
+      font-size  : .8rem;
+      color      : var(--text-muted);
+    }
+
+    /* Content area */
+    .content-area {
+      padding: 24px;
+      flex   : 1;
+    }
+
+    /* Section pages */
+    .section { display: none; animation: fadeIn .25s ease; }
+    .section.active { display: block; }
+
+    /* ── Cards ──────────────────────────────────── */
+    .card {
+      background   : var(--card);
+      border-radius: var(--radius);
+      border       : 1px solid var(--border);
+      box-shadow   : var(--shadow);
+    }
+    .card-header {
+      padding      : 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display      : flex;
+      align-items  : center;
+      justify-content: space-between;
+      gap          : 12px;
+      flex-wrap    : wrap;
+    }
+    .card-title {
+      font-size  : .95rem;
+      font-weight: 600;
+      color      : var(--text-main);
+    }
+    .card-body { padding: 22px; }
+
+    /* ── Dashboard Stats ────────────────────────── */
+    .stats-grid {
+      display              : grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap                  : 16px;
+      margin-bottom        : 24px;
+    }
+    .stat-card {
+      background   : var(--card);
+      border-radius: var(--radius);
+      padding      : 20px 22px;
+      border       : 1px solid var(--border);
+      box-shadow   : var(--shadow);
+      display      : flex;
+      align-items  : center;
+      gap          : 16px;
+      transition   : transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .stat-icon {
+      width        : 48px;
+      height       : 48px;
+      border-radius: 12px;
+      display      : flex;
+      align-items  : center;
+      justify-content: center;
+      font-size    : 22px;
+      flex-shrink  : 0;
+    }
+    .stat-icon.blue   { background: #dbeafe; }
+    .stat-icon.green  { background: #d1fae5; }
+    .stat-icon.purple { background: #ede9fe; }
+    .stat-icon.orange { background: #ffedd5; }
+    .stat-body h3 {
+      font-size  : 1.6rem;
+      font-weight: 700;
+      color      : var(--text-main);
+      line-height: 1;
+    }
+    .stat-body p {
+      font-size : .75rem;
+      color     : var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ── Tables ─────────────────────────────────── */
+    .table-wrapper { overflow-x: auto; }
+    table {
+      width          : 100%;
+      border-collapse: collapse;
+      font-size      : .82rem;
+    }
+    thead th {
+      background   : #f8fafc;
+      color        : var(--text-muted);
+      font-weight  : 600;
+      font-size    : .74rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding      : 12px 14px;
+      text-align   : left;
+      border-bottom: 2px solid var(--border);
+      white-space  : nowrap;
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition   : background .15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody td { padding: 12px 14px; vertical-align: middle; }
+    .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Role / divisi badges */
+    .badge {
+      display      : inline-block;
+      padding      : 2px 10px;
+      border-radius: 20px;
+      font-size    : .7rem;
+      font-weight  : 600;
+    }
+    .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+    .badge-green  { background: #d1fae5; color: #065f46; }
+    .badge-gray   { background: #f1f5f9; color: #475569; }
+    .badge-purple { background: #ede9fe; color: #5b21b6; }
+    .badge-orange { background: #ffedd5; color: #c2410c; }
+
+    /* Empty state */
+    .empty-state {
+      text-align : center;
+      padding    : 48px 24px;
+      color      : var(--text-muted);
+    }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state p { font-size: .85rem; }
+
+    /* ── Filter Bar ─────────────────────────────── */
+    .filter-bar {
+      display  : flex;
+      gap      : 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+    .filter-bar .form-group { margin-bottom: 0; }
+    .filter-bar .form-control { min-width: 160px; }
+
+    /* ── Upload Form ────────────────────────────── */
+    .upload-area {
+      border       : 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding      : 32px 24px;
+      text-align   : center;
+      cursor       : pointer;
+      transition   : all .2s;
+    }
+    .upload-area:hover, .upload-area.drag-over {
+      border-color: var(--accent);
+      background  : var(--accent-light);
+    }
+    .upload-area .icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .upload-area p { color: var(--text-muted); font-size: .84rem; }
+    .upload-area .hint { font-size: .75rem; color: var(--text-light); margin-top: 6px; }
+    .file-preview {
+      display      : flex;
+      align-items  : center;
+      gap          : 12px;
+      background   : #f8fafc;
+      border       : 1px solid var(--border);
+      border-radius: 8px;
+      padding      : 12px 16px;
+      margin-top   : 12px;
+    }
+    .file-preview .file-icon { font-size: 1.5rem; }
+    .file-preview .file-meta { flex: 1; min-width: 0; }
+    .file-preview .file-name { font-size: .82rem; font-weight: 500; }
+    .file-preview .file-size { font-size: .72rem; color: var(--text-muted); }
+
+    /* ── Modal ──────────────────────────────────── */
+    .modal-overlay {
+      position  : fixed;
+      inset     : 0;
+      background: rgba(0,0,0,.4);
+      z-index   : 200;
+      display   : flex;
+      align-items: center;
+      justify-content: center;
+      padding   : 20px;
+      animation : fadeIn .2s ease;
+    }
+    .modal-box {
+      background   : var(--card);
+      border-radius: 14px;
+      width        : 100%;
+      max-width    : 500px;
+      max-height   : 90vh;
+      overflow-y   : auto;
+      box-shadow   : 0 20px 60px rgba(0,0,0,.25);
+      animation    : slideUp .25s ease;
+    }
+    .modal-header {
+      display        : flex;
+      align-items    : center;
+      justify-content: space-between;
+      padding        : 20px 24px 16px;
+      border-bottom  : 1px solid var(--border);
+    }
+    .modal-header h3 { font-size: .95rem; font-weight: 600; }
+    .modal-close {
+      width        : 28px;
+      height       : 28px;
+      border       : none;
+      background   : var(--bg);
+      border-radius: 50%;
+      font-size    : 1rem;
+      color        : var(--text-muted);
+      cursor       : pointer;
+      transition   : background .2s;
+      display      : flex;
+      align-items  : center;
+      justify-content: center;
+    }
+    .modal-close:hover { background: var(--border); }
+    .modal-body { padding: 22px 24px; }
+    .modal-footer {
+      display        : flex;
+      justify-content: flex-end;
+      gap            : 10px;
+      padding        : 16px 24px 20px;
+      border-top     : 1px solid var(--border);
+    }
+
+    /* ── Toast / Notification ───────────────────── */
+    #toastContainer {
+      position: fixed;
+      bottom  : 24px;
+      right   : 24px;
+      z-index : 999;
+      display : flex;
+      flex-direction: column;
+      gap     : 10px;
+    }
+    .toast {
+      display      : flex;
+      align-items  : center;
+      gap          : 10px;
+      padding      : 12px 18px;
+      border-radius: 10px;
+      font-size    : .83rem;
+      font-weight  : 500;
+      box-shadow   : var(--shadow-md);
+      animation    : slideLeft .3s ease;
+      max-width    : 340px;
+    }
+    .toast.success { background: #d1fae5; color: #065f46; border-left: 4px solid var(--success); }
+    .toast.error   { background: #fee2e2; color: #b91c1c; border-left: 4px solid var(--danger); }
+    .toast.info    { background: #dbeafe; color: #1e40af; border-left: 4px solid var(--accent); }
+    .toast-icon    { font-size: 1.1rem; }
+
+    /* ── Loading Overlay ────────────────────────── */
+    #loadingOverlay {
+      position  : fixed;
+      inset     : 0;
+      background: rgba(0,0,0,.35);
+      z-index   : 999;
+      display   : flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spinner-box {
+      background   : var(--card);
+      border-radius: 14px;
+      padding      : 28px 36px;
+      display      : flex;
+      flex-direction: column;
+      align-items  : center;
+      gap          : 16px;
+    }
+    .spinner {
+      width        : 40px;
+      height       : 40px;
+      border       : 4px solid var(--border);
+      border-top   : 4px solid var(--accent);
+      border-radius: 50%;
+      animation    : spin .8s linear infinite;
+    }
+    .spinner-box p { font-size: .84rem; color: var(--text-muted); font-weight: 500; }
+
+    /* ── Progress Bar ───────────────────────────── */
+    .progress-bar-wrap {
+      height       : 6px;
+      background   : var(--border);
+      border-radius: 99px;
+      overflow     : hidden;
+      margin-top   : 10px;
+    }
+    .progress-bar {
+      height    : 100%;
+      background: var(--accent);
+      transition: width .3s ease;
+      width     : 0%;
+    }
+
+    /* ── Responsive ─────────────────────────────── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .menu-toggle { display: flex !important; }
+    }
+    .menu-toggle {
+      display    : none;
+      width      : 36px;
+      height     : 36px;
+      border     : none;
+      background : var(--bg);
+      border-radius: 8px;
+      font-size  : 1.1rem;
+      cursor     : pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Divider */
+    .divider {
+      border       : none;
+      border-top   : 1px solid var(--border);
+      margin       : 16px 0;
+    }
+
+    /* ── Animations ─────────────────────────────── */
+    @keyframes fadeIn  { from { opacity:0 } to { opacity:1 } }
+    @keyframes fadeUp  { from { opacity:0; transform:translateY(20px) } to { opacity:1; transform:translateY(0) } }
+    @keyframes slideUp { from { opacity:0; transform:translateY(30px) } to { opacity:1; transform:translateY(0) } }
+    @keyframes slideLeft { from { opacity:0; transform:translateX(40px) } to { opacity:1; transform:translateX(0) } }
+    @keyframes spin    { to { transform: rotate(360deg) } }
+
+    /* Table search */
+    .search-input {
+      padding      : 8px 14px;
+      border       : 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size    : .82rem;
+      outline      : none;
+      width        : 220px;
+      font-family  : var(--font);
+      transition   : border-color .2s;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    /* File link */
+    .file-link {
+      display    : inline-flex;
+      align-items: center;
+      gap        : 4px;
+      color      : var(--accent);
+      font-size  : .78rem;
+      font-weight: 500;
+    }
+    .file-link:hover { text-decoration: underline; }
+
+    /* Info row (Dashboard welcome) */
+    .welcome-card {
+      background     : linear-gradient(135deg, #1d4ed8 0%, #6366f1 100%);
+      border-radius  : var(--radius);
+      padding        : 28px 28px;
+      color          : #fff;
+      margin-bottom  : 24px;
+      display        : flex;
+      align-items    : center;
+      justify-content: space-between;
+      gap            : 16px;
+      overflow       : hidden;
+      position       : relative;
+    }
+    .welcome-card::after {
+      content      : "🗂";
+      position     : absolute;
+      right        : 28px;
+      font-size    : 80px;
+      opacity      : .15;
+      pointer-events: none;
+    }
+    .welcome-card h2 { font-size: 1.2rem; font-weight: 700; }
+    .welcome-card p  { font-size: .82rem; opacity: .8; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     LOADING OVERLAY
+══════════════════════════════════════════════ -->
+<div id="loadingOverlay" class="hidden">
+  <div class="spinner-box">
+    <div class="spinner"></div>
+    <p id="loadingText">Memuat...</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TOAST CONTAINER
+══════════════════════════════════════════════ -->
+<div id="toastContainer"></div>
+
+<!-- ══════════════════════════════════════════════
+     HALAMAN LOGIN
+══════════════════════════════════════════════ -->
+<div id="loginPage">
+  <!-- Login Card -->
+  <div class="login-card" id="loginCard">
+    <div class="login-logo">
+      <div class="icon">🗂</div>
+      <h1>Sistem Arsip Digital</h1>
+      <p>Silakan login untuk melanjutkan</p>
+    </div>
+    <div id="loginError" class="login-error"></div>
+    <div class="form-group">
+      <label for="loginUsername">Username</label>
+      <input type="text" id="loginUsername" class="form-control"
+             placeholder="Masukkan username" autocomplete="username" />
+    </div>
+    <div class="form-group">
+      <label for="loginPassword">Password</label>
+      <input type="password" id="loginPassword" class="form-control"
+             placeholder="Masukkan password" autocomplete="current-password" />
+    </div>
+    <button id="loginBtn" class="btn btn-primary" onclick="handleLogin()">
+      🔐 Masuk
+    </button>
+    <div style="text-align:center;margin-top:16px">
+      <span style="font-size:.78rem;color:var(--text-muted)">Belum ada Super Admin? </span>
+      <a href="#" style="font-size:.78rem;color:var(--accent);font-weight:600" onclick="showRegisterForm();return false;">👑 Daftar Super Admin</a>
+    </div>
+    <p class="text-xs text-sm mt-1" style="text-align:center;color:var(--text-light);margin-top:16px;">
+      Sistem Arsip Digital &copy; 2025
+    </p>
+  </div>
+
+  <!-- Register Super Admin Card -->
+  <div class="login-card hidden" id="registerCard">
+    <div class="login-logo">
+      <div class="icon">👑</div>
+      <h1>Daftar Super Admin</h1>
+      <p>Buat akun Super Admin pertama sistem</p>
+    </div>
+    <div id="registerError" class="login-error"></div>
+    <div id="registerSuccess" class="login-error" style="background:#d1fae5;border-color:#6ee7b7;color:#065f46;display:none"></div>
+    <div class="form-group">
+      <label for="regNama">Nama Lengkap <span style="color:var(--danger)">*</span></label>
+      <input type="text" id="regNama" class="form-control" placeholder="Nama lengkap Anda" autocomplete="name" />
+    </div>
+    <div class="form-group">
+      <label for="regUsername">Username <span style="color:var(--danger)">*</span></label>
+      <input type="text" id="regUsername" class="form-control" placeholder="Username untuk login (min. 3 karakter)" autocomplete="off" />
+    </div>
+    <div class="form-group">
+      <label for="regPassword">Password <span style="color:var(--danger)">*</span></label>
+      <input type="password" id="regPassword" class="form-control" placeholder="Password (min. 6 karakter)" autocomplete="new-password" />
+    </div>
+    <div class="form-group">
+      <label for="regConfirm">Konfirmasi Password <span style="color:var(--danger)">*</span></label>
+      <input type="password" id="regConfirm" class="form-control" placeholder="Ulangi password" autocomplete="new-password" />
+    </div>
+    <button class="btn btn-primary" id="registerBtn" style="width:100%;padding:12px;font-size:.9rem;font-weight:600" onclick="handleRegister()">
+      👑 Daftar Super Admin
+    </button>
+    <div style="text-align:center;margin-top:16px">
+      <a href="#" style="font-size:.78rem;color:var(--accent);font-weight:600" onclick="showLoginForm();return false;">← Kembali ke Login</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     HALAMAN UTAMA (APP)
+══════════════════════════════════════════════ -->
+<div id="appPage" class="hidden">
+
+  <!-- ── SIDEBAR ───────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="brand-icon">🗂</div>
+        <div class="brand-text">
+          <h2>Arsip Digital</h2>
+          <span>Management System</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-label">Menu Utama</div>
+      <div class="nav-item active" data-section="dashboard" onclick="navigate('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" data-section="inputArsip" onclick="navigate('inputArsip')">
+        <span class="nav-icon">📤</span> Input Arsip
+      </div>
+      <div class="nav-item" data-section="daftarArsip" onclick="navigate('daftarArsip')">
+        <span class="nav-icon">📋</span> Daftar Arsip
+      </div>
+
+      <!-- Menu Users: hanya tampil untuk superadmin -->
+      <div id="navAdminMenu" class="hidden">
+        <div class="nav-label">Administrasi</div>
+        <div class="nav-item" data-section="users" onclick="navigate('users')">
+          <span class="nav-icon">👥</span> Manajemen User
+        </div>
+        <div class="nav-item" data-section="kategoriArsip" onclick="navigate('kategoriArsip')">
+          <span class="nav-icon">🏷️</span> Kategori Arsip
+        </div>
+        <div class="nav-item" data-section="riwayatDibagikan" onclick="navigate('riwayatDibagikan')">
+          <span class="nav-icon">🔗</span> Riwayat Dibagikan
+        </div>
+        <div class="nav-item" data-section="logAkses" onclick="navigate('logAkses')">
+          <span class="nav-icon">📜</span> Log Akses
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info-box">
+        <div class="user-avatar" id="sidebarAvatar">A</div>
+        <div class="user-meta">
+          <div class="name" id="sidebarName">Loading...</div>
+          <span class="role-badge badge-admin" id="sidebarRole">Admin</span>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">
+        🚪 Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ───────────────────────────── -->
+  <div class="main-content">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="flex items-center gap-1">
+        <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()" title="Toggle menu">☰</button>
+        <span class="page-title" id="pageTitle">Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <span id="topbarUser">-</span>
+        <span style="color:var(--border)">|</span>
+        <span id="topbarDate">-</span>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="content-area">
+
+      <!-- ══════════════════════════════════════════
+           SECTION: DASHBOARD
+      ══════════════════════════════════════════ -->
+      <section id="sectionDashboard" class="section active">
+        <!-- Welcome Card -->
+        <div class="welcome-card">
+          <div>
+            <h2>Selamat Datang, <span id="welcomeName">-</span>! 👋</h2>
+            <p id="welcomeInfo">Sistem Arsip Digital – Kelola dokumen dengan mudah & aman.</p>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon blue">📁</div>
+            <div class="stat-body">
+              <h3 id="statTotalArsip">0</h3>
+              <p>Total Arsip</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green">✅</div>
+            <div class="stat-body">
+              <h3 id="statArsipBulanIni">0</h3>
+              <p>Arsip Bulan Ini</p>
+            </div>
+          </div>
+          <div class="stat-card" id="statCardUsers" style="display:none">
+            <div class="stat-icon purple">👤</div>
+            <div class="stat-body">
+              <h3 id="statTotalUsers">0</h3>
+              <p>Total Pengguna</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange">🏢</div>
+            <div class="stat-body">
+              <h3 id="statDivisi">-</h3>
+              <p>Divisi Anda</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Arsip Table -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📋 Arsip Terbaru</span>
+          </div>
+          <div class="card-body" style="padding:0">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Nama Dokumen</th>
+                    <th>Kategori</th>
+                    <th>Divisi</th>
+                    <th>Tanggal</th>
+                    <th>File</th>
+                  </tr>
+                </thead>
+                <tbody id="recentArsipBody">
+                  <tr><td colspan="6"><div class="empty-state"><p>Belum ada data arsip.</p></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           SECTION: INPUT ARSIP
+      ══════════════════════════════════════════ -->
+      <section id="sectionInputArsip" class="section">
+        <div class="card" style="max-width:680px">
+          <div class="card-header">
+            <span class="card-title">📤 Upload Arsip Baru</span>
+          </div>
+          <div class="card-body">
+            <!-- Upload Area -->
+            <div class="upload-area" id="uploadArea"
+                 onclick="document.getElementById('fileInput').click()"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event)">
+              <div class="icon">📎</div>
+              <p>Klik atau seret file ke sini</p>
+              <p class="hint">PDF, JPG, PNG, DOCX · Maks. 5 MB</p>
+            </div>
+            <input type="file" id="fileInput" class="hidden"
+                   accept=".pdf,.jpg,.jpeg,.png,.docx"
+                   onchange="handleFileSelect(event)" />
+
+            <!-- File Preview -->
+            <div id="filePreview" class="hidden">
+              <div class="file-preview">
+                <span class="file-icon" id="fileIcon">📄</span>
+                <div class="file-meta">
+                  <div class="file-name truncate" id="fileName">-</div>
+                  <div class="file-size" id="fileSize">-</div>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="clearFile()">✕ Hapus</button>
+              </div>
+              <div class="progress-bar-wrap hidden" id="progressWrap">
+                <div class="progress-bar" id="progressBar"></div>
+              </div>
+            </div>
+
+            <hr class="divider" />
+
+            <!-- Form Fields -->
+            <div class="form-group">
+              <label for="inputNamaDok">Nama Dokumen <span style="color:var(--danger)">*</span></label>
+              <input type="text" id="inputNamaDok" class="form-control"
+                     placeholder="cth. Laporan Keuangan Q1 2025" />
+            </div>
+            <div class="form-group">
+              <label for="inputKategori">Kategori <span style="color:var(--danger)">*</span></label>
+              <input type="text" id="inputKategori" class="form-control"
+                     placeholder="cth. Laporan, SK, SOP, Kontrak..." />
+            </div>
+            <div class="form-group">
+              <label for="inputDivisiArsip">Divisi <span style="color:var(--danger)">*</span></label>
+              <select id="inputDivisiArsip" class="form-control">
+                <option value="">— Pilih Divisi —</option>
+                <option>Keuangan</option>
+                <option>HRD</option>
+                <option>Operasional</option>
+                <option>Teknologi Informasi</option>
+                <option>Administrasi</option>
+                <option>Umum</option>
+              </select>
+            </div>
+
+            <div class="flex gap-1" style="margin-top:8px">
+              <button class="btn btn-primary" onclick="handleUpload()" id="uploadBtn">
+                📤 Upload Arsip
+              </button>
+              <button class="btn btn-outline" onclick="resetUploadForm()">
+                🔄 Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           SECTION: DAFTAR ARSIP
+      ══════════════════════════════════════════ -->
+      <section id="sectionDaftarArsip" class="section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📋 Daftar Arsip</span>
+            <div class="flex items-center gap-1" style="flex-wrap:wrap">
+              <input type="text" class="search-input" id="searchArsip"
+                     placeholder="🔍 Cari dokumen..."
+                     oninput="filterArsipTable()" />
+              <select class="form-control" id="filterKategori"
+                      style="min-width:140px" onchange="filterArsipTable()">
+                <option value="">Semua Kategori</option>
+              </select>
+              <select class="form-control" id="filterDivisiArsip"
+                      style="min-width:140px" onchange="filterArsipTable()">
+                <option value="">Semua Divisi</option>
+                <option>Keuangan</option>
+                <option>HRD</option>
+                <option>Operasional</option>
+                <option>Teknologi Informasi</option>
+                <option>Administrasi</option>
+                <option>Umum</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="loadArsip()">
+                🔄 Refresh
+              </button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ID Arsip</th>
+                  <th>Nama Dokumen</th>
+                  <th>Kategori</th>
+                  <th>Divisi</th>
+                  <th>Diupload Oleh</th>
+                  <th>Tanggal</th>
+                  <th>File</th>
+                </tr>
+              </thead>
+              <tbody id="arsipTableBody">
+                <tr><td colspan="8">
+                  <div class="empty-state">
+                    <div class="icon">📂</div>
+                    <p>Belum ada data arsip.</p>
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           SECTION: MANAJEMEN USER
+      ══════════════════════════════════════════ -->
+      <section id="sectionUsers" class="section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">👥 Daftar Pengguna</span>
+            <div class="flex items-center gap-1" style="flex-wrap:wrap">
+              <input type="text" class="search-input" id="searchUser"
+                     placeholder="🔍 Cari pengguna..."
+                     oninput="filterUserTable()" />
+              <button class="btn btn-primary btn-sm" onclick="openUserModal()">
+                ➕ Tambah User
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="loadUsers()">
+                🔄 Refresh
+              </button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nama Lengkap</th>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Divisi</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="userTableBody">
+                <tr><td colspan="6">
+                  <div class="empty-state">
+                    <div class="icon">👤</div>
+                    <p>Belum ada data pengguna.</p>
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           SECTION: KATEGORI ARSIP
+      ══════════════════════════════════════════ -->
+      <section id="sectionKategoriArsip" class="section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🏷️ Kategori Arsip</span>
+            <div class="flex items-center gap-1" style="flex-wrap:wrap">
+              <input type="text" class="search-input" id="searchKategori"
+                     placeholder="🔍 Cari kategori..."
+                     oninput="filterKategoriTable()" />
+              <button class="btn btn-primary btn-sm" onclick="openKategoriModal()">
+                ➕ Tambah Kategori
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="loadKategori()">
+                🔄 Refresh
+              </button>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ID</th>
+                  <th>Nama Kategori</th>
+                  <th>Deskripsi</th>
+                  <th>Dibuat</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="kategoriTableBody">
+                <tr><td colspan="6">
+                  <div class="empty-state">
+                    <div class="icon">🏷️</div>
+                    <p>Belum ada data kategori.</p>
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           SECTION: RIWAYAT DIBAGIKAN
+      ══════════════════════════════════════════ -->
+      <section id="sectionRiwayatDibagikan" class="section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">🔗 Riwayat Dibagikan</span>
+            <button class="btn btn-outline btn-sm" onclick="loadRiwayat()">🔄 Refresh</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ID Arsip</th>
+                  <th>Nama Dokumen</th>
+                  <th>Dibagikan Oleh</th>
+                  <th>Dibagikan Ke</th>
+                  <th>Catatan</th>
+                  <th>Tanggal</th>
+                </tr>
+              </thead>
+              <tbody id="riwayatTableBody">
+                <tr><td colspan="7">
+                  <div class="empty-state">
+                    <div class="icon">🔗</div>
+                    <p>Belum ada riwayat berbagi arsip.</p>
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════
+           SECTION: LOG AKSES
+      ══════════════════════════════════════════ -->
+      <section id="sectionLogAkses" class="section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">📜 Log Akses</span>
+            <button class="btn btn-outline btn-sm" onclick="loadLogAkses()">🔄 Refresh</button>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Username</th>
+                  <th>Aksi</th>
+                  <th>Keterangan</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="logAksesTableBody">
+                <tr><td colspan="5">
+                  <div class="empty-state">
+                    <div class="icon">📜</div>
+                    <p>Belum ada log akses.</p>
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /.content-area -->
+  </div><!-- /.main-content -->
+</div><!-- /#appPage -->
+
+<!-- ══════════════════════════════════════════════
+     MODAL: TAMBAH / EDIT USER
+══════════════════════════════════════════════ -->
+<div id="userModal" class="modal-overlay hidden" onclick="closeModalOutside(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modalTitle">➕ Tambah Pengguna</h3>
+      <button class="modal-close" onclick="closeUserModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editUserId" />
+      <div class="form-group">
+        <label>Nama Lengkap <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="formNama" class="form-control" placeholder="Nama lengkap pengguna" />
+      </div>
+      <div class="form-group">
+        <label>Username <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="formUsername" class="form-control" placeholder="Username untuk login" autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label id="passwordLabel">Password <span style="color:var(--danger)">*</span></label>
+        <input type="password" id="formPassword" class="form-control"
+               placeholder="Password pengguna" autocomplete="new-password" />
+        <p class="text-xs" style="color:var(--text-muted);margin-top:4px" id="passwordHint"></p>
+      </div>
+      <div class="form-group">
+        <label>Role <span style="color:var(--danger)">*</span></label>
+        <select id="formRole" class="form-control" onchange="handleRoleChange()">
+          <option value="">— Pilih Role —</option>
+          <option value="admin">Admin</option>
+          <option value="superadmin">Super Admin</option>
+        </select>
+      </div>
+      <div class="form-group" id="divisiGroup">
+        <label>Divisi <span style="color:var(--danger)">*</span></label>
+        <select id="formDivisi" class="form-control">
+          <option value="">— Pilih Divisi —</option>
+          <option>Keuangan</option>
+          <option>HRD</option>
+          <option>Operasional</option>
+          <option>Teknologi Informasi</option>
+          <option>Administrasi</option>
+          <option>Umum</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeUserModal()">Batal</button>
+      <button class="btn btn-primary" id="saveUserBtn" onclick="saveUser()">
+        💾 Simpan
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: KONFIRMASI HAPUS
+══════════════════════════════════════════════ -->
+<div id="confirmModal" class="modal-overlay hidden" onclick="closeModalOutside(event, 'confirmModal')">
+  <div class="modal-box" style="max-width:400px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>⚠️ Konfirmasi Hapus</h3>
+      <button class="modal-close" onclick="closeConfirmModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="font-size:.88rem;color:var(--text-main)">
+        Apakah Anda yakin ingin menghapus data ini?
+      </p>
+      <p style="font-size:.78rem;color:var(--text-muted);margin-top:8px">
+        Tindakan ini tidak dapat dibatalkan.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeConfirmModal()">Batal</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn">🗑 Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODAL: TAMBAH KATEGORI ARSIP
+══════════════════════════════════════════════ -->
+<div id="kategoriModal" class="modal-overlay hidden" onclick="closeModalOutside(event, 'kategoriModal')">
+  <div class="modal-box" style="max-width:420px" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>🏷️ Tambah Kategori Arsip</h3>
+      <button class="modal-close" onclick="closeKategoriModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nama Kategori <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="formKategoriNama" class="form-control" placeholder="cth. Laporan, SK, SOP, Kontrak..." />
+      </div>
+      <div class="form-group">
+        <label>Deskripsi</label>
+        <input type="text" id="formKategoriDesk" class="form-control" placeholder="Deskripsi singkat (opsional)" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeKategoriModal()">Batal</button>
+      <button class="btn btn-primary" id="saveKategoriBtn" onclick="saveKategori()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+// ────────────────────────────────────────────────
+//  STATE GLOBAL
+// ────────────────────────────────────────────────
+let currentUser  = null;   // { id, nama, role, divisi }
+let currentSection = "dashboard";
+let allUsers     = [];     // cache data user
+let allArsip     = [];     // cache data arsip
+let allKategori  = [];     // cache data kategori
+let editingUserId = null;  // null = tambah, string = edit
+let confirmCallback = null;
+
+// ────────────────────────────────────────────────
+//  UTILITIES
+// ────────────────────────────────────────────────
+
+/** Tampilkan / sembunyikan loading overlay */
+function showLoading(text = "Memuat...") {
+  document.getElementById("loadingText").textContent = text;
+  document.getElementById("loadingOverlay").classList.remove("hidden");
+}
+function hideLoading() {
+  document.getElementById("loadingOverlay").classList.add("hidden");
+}
+
+/**
+ * Tampilkan toast notification.
+ * @param {string} msg   – pesan
+ * @param {"success"|"error"|"info"} type
+ */
+function showToast(msg, type = "info") {
+  const icons = { success: "✅", error: "❌", info: "ℹ️" };
+  const toast  = document.createElement("div");
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById("toastContainer").appendChild(toast);
+  setTimeout(() => toast.remove(), 3800);
+}
+
+/** Format tanggal ISO ke string lokal */
+function formatDate(isoStr) {
+  if (!isoStr) return "-";
+  const d = new Date(isoStr);
+  return d.toLocaleDateString("id-ID", {
+    day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit",
+  });
+}
+
+/** Buat badge divisi dengan warna berbeda */
+function divisionBadge(divisi) {
+  const colorMap = {
+    "Keuangan"           : "badge-green",
+    "HRD"                : "badge-blue",
+    "Operasional"        : "badge-orange",
+    "Teknologi Informasi": "badge-purple",
+    "Administrasi"       : "badge-gray",
+    "Umum"               : "badge-gray",
+  };
+  const cls = colorMap[divisi] || "badge-gray";
+  return divisi ? `<span class="badge ${cls}">${divisi}</span>` : `<span class="badge badge-gray">–</span>`;
+}
+
+/** Ikon file berdasarkan nama */
+function fileIcon(name) {
+  if (!name) return "📄";
+  const ext = name.split(".").pop().toLowerCase();
+  const map  = { pdf: "📕", jpg: "🖼", jpeg: "🖼", png: "🖼", docx: "📝" };
+  return map[ext] || "📄";
+}
+
+/** Format ukuran byte */
+function formatSize(bytes) {
+  if (bytes < 1024)        return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / 1024 / 1024).toFixed(2) + " MB";
+}
+
+// ────────────────────────────────────────────────
+//  INISIALISASI
+// ────────────────────────────────────────────────
+
+/** Perbarui tanggal di topbar */
+function updateTopbarDate() {
+  const now = new Date();
+  document.getElementById("topbarDate").textContent =
+    now.toLocaleDateString("id-ID", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateTopbarDate();
+  // Enter pada form login
+  document.getElementById("loginPassword").addEventListener("keyup", e => {
+    if (e.key === "Enter") handleLogin();
+  });
+  document.getElementById("loginUsername").addEventListener("keyup", e => {
+    if (e.key === "Enter") handleLogin();
+  });
+});
+
+// ────────────────────────────────────────────────
+//  AUTHENTICATION
+// ────────────────────────────────────────────────
+
+/** Tangani klik tombol Login */
+function handleLogin() {
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value.trim();
+  const errEl    = document.getElementById("loginError");
+
+  // Reset error
+  errEl.style.display = "none";
+  errEl.textContent   = "";
+
+  if (!username || !password) {
+    errEl.textContent   = "Username dan password wajib diisi.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  showLoading("Memeriksa kredensial...");
+  document.getElementById("loginBtn").disabled = true;
+
+  // Panggil backend GAS
+  google.script.run
+    .withSuccessHandler(res => {
+      hideLoading();
+      document.getElementById("loginBtn").disabled = false;
+      if (res.success) {
+        onLoginSuccess(res.user);
+      } else {
+        errEl.textContent   = res.message || "Login gagal.";
+        errEl.style.display = "block";
+      }
+    })
+    .withFailureHandler(err => {
+      hideLoading();
+      document.getElementById("loginBtn").disabled = false;
+      errEl.textContent   = "Terjadi kesalahan koneksi. Coba lagi.";
+      errEl.style.display = "block";
+      console.error("Login error:", err);
+    })
+    .loginUser(username, password);
+}
+
+/** Dipanggil setelah login berhasil */
+function onLoginSuccess(user) {
+  currentUser = user;
+
+  // Sembunyikan login, tampilkan app
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("appPage").classList.remove("hidden");
+
+  // Update sidebar info
+  const initials = user.nama.split(" ").map(w => w[0]).join("").substr(0, 2).toUpperCase();
+  document.getElementById("sidebarAvatar").textContent = initials;
+  document.getElementById("sidebarName").textContent   = user.nama;
+  document.getElementById("topbarUser").textContent    = user.nama;
+
+  const roleEl  = document.getElementById("sidebarRole");
+  roleEl.textContent = user.role === "superadmin" ? "Super Admin" : "Admin";
+  roleEl.className   = "role-badge " + (user.role === "superadmin" ? "badge-superadmin" : "badge-admin");
+
+  // Tampilkan menu Users untuk superadmin
+  if (user.role === "superadmin") {
+    document.getElementById("navAdminMenu").classList.remove("hidden");
+    document.getElementById("statCardUsers").style.display = "flex";
+  }
+
+  // Set divisi pada form input arsip
+  if (user.role === "admin" && user.divisi) {
+    const sel = document.getElementById("inputDivisiArsip");
+    sel.value    = user.divisi;
+    sel.disabled = true; // Admin hanya bisa upload ke divisinya
+  }
+
+  // Muat data awal
+  navigate("dashboard");
+  loadArsip();
+  if (user.role === "superadmin") loadUsers();
+
+  showToast(`Selamat datang, ${user.nama}! 👋`, "success");
+}
+
+/** Logout */
+function handleLogout() {
+  if (!confirm("Apakah Anda yakin ingin keluar?")) return;
+  currentUser   = null;
+  allUsers      = [];
+  allArsip      = [];
+  allKategori   = [];
+  document.getElementById("appPage").classList.add("hidden");
+  document.getElementById("loginPage").classList.remove("hidden");
+  showLoginForm();
+  document.getElementById("loginUsername").value = "";
+  document.getElementById("loginPassword").value = "";
+}
+
+// ────────────────────────────────────────────────
+//  NAVIGASI
+// ────────────────────────────────────────────────
+
+const sectionMap = {
+  dashboard         : { el: "sectionDashboard",       title: "📊 Dashboard" },
+  inputArsip        : { el: "sectionInputArsip",       title: "📤 Input Arsip" },
+  daftarArsip       : { el: "sectionDaftarArsip",      title: "📋 Daftar Arsip" },
+  users             : { el: "sectionUsers",            title: "👥 Manajemen User" },
+  kategoriArsip     : { el: "sectionKategoriArsip",    title: "🏷️ Kategori Arsip" },
+  riwayatDibagikan  : { el: "sectionRiwayatDibagikan", title: "🔗 Riwayat Dibagikan" },
+  logAkses          : { el: "sectionLogAkses",         title: "📜 Log Akses" },
+};
+
+function navigate(section) {
+  // Validasi akses user – halaman admin hanya untuk superadmin
+  const adminOnly = ["users", "kategoriArsip", "riwayatDibagikan", "logAkses"];
+  if (adminOnly.includes(section) && currentUser && currentUser.role !== "superadmin") {
+    showToast("Akses ditolak. Hanya Super Admin.", "error");
+    return;
+  }
+
+  currentSection = section;
+
+  // Sembunyikan semua section
+  Object.values(sectionMap).forEach(s => {
+    document.getElementById(s.el).classList.remove("active");
+  });
+
+  // Tampilkan section yang dipilih
+  const cfg = sectionMap[section];
+  if (cfg) {
+    document.getElementById(cfg.el).classList.add("active");
+    document.getElementById("pageTitle").textContent = cfg.title;
+  }
+
+  // Update nav item aktif
+  document.querySelectorAll(".nav-item").forEach(el => el.classList.remove("active"));
+  const active = document.querySelector(`[data-section="${section}"]`);
+  if (active) active.classList.add("active");
+
+  // Tutup sidebar di mobile
+  document.getElementById("sidebar").classList.remove("open");
+
+  // Refresh data saat navigasi
+  if (section === "daftarArsip")      renderArsipTable();
+  if (section === "dashboard")        renderDashboard();
+  if (section === "users")            renderUserTable();
+  if (section === "kategoriArsip")    loadKategori();
+  if (section === "riwayatDibagikan") loadRiwayat();
+  if (section === "logAkses")         loadLogAkses();
+}
+
+function toggleSidebar() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+// ────────────────────────────────────────────────
+//  DATA: ARSIP
+// ────────────────────────────────────────────────
+
+/** Load data arsip dari backend */
+function loadArsip() {
+  showLoading("Memuat data arsip...");
+  google.script.run
+    .withSuccessHandler(res => {
+      hideLoading();
+      if (res.success) {
+        allArsip = res.data || [];
+        renderArsipTable();
+        renderDashboard();
+        buildKategoriFilter();
+      } else {
+        showToast(res.message || "Gagal memuat arsip.", "error");
+      }
+    })
+    .withFailureHandler(err => {
+      hideLoading();
+      showToast("Koneksi gagal saat memuat arsip.", "error");
+      console.error(err);
+    })
+    .getArsip({ role: currentUser.role, divisi: currentUser.divisi });
+}
+
+/** Render tabel arsip (dengan filter) */
+function renderArsipTable() {
+  const search    = (document.getElementById("searchArsip").value || "").toLowerCase();
+  const katFilter = document.getElementById("filterKategori").value;
+  const divFilter = document.getElementById("filterDivisiArsip").value;
+
+  let data = allArsip.filter(a => {
+    const matchSearch = !search ||
+      a.nama_dokumen?.toLowerCase().includes(search) ||
+      a.kategori?.toLowerCase().includes(search) ||
+      a.created_by?.toLowerCase().includes(search);
+    const matchKat = !katFilter || a.kategori === katFilter;
+    const matchDiv = !divFilter || a.divisi   === divFilter;
+    return matchSearch && matchKat && matchDiv;
+  });
+
+  const tbody = document.getElementById("arsipTableBody");
+
+  if (data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8">
+      <div class="empty-state">
+        <div class="icon">📂</div>
+        <p>Tidak ada data arsip${search ? " yang cocok" : ""}.</p>
+      </div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = data.map((a, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><code style="font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)">${a.id}</code></td>
+      <td style="max-width:200px" class="truncate" title="${a.nama_dokumen}">${a.nama_dokumen}</td>
+      <td><span class="badge badge-blue">${a.kategori || "–"}</span></td>
+      <td>${divisionBadge(a.divisi)}</td>
+      <td>${a.created_by || "–"}</td>
+      <td style="white-space:nowrap">${formatDate(a.timestamp)}</td>
+      <td>
+        ${a.file_url
+          ? `<a class="file-link" href="${a.file_url}" target="_blank" title="${a.file_name}">
+              ${fileIcon(a.file_name)} Buka
+             </a>`
+          : "–"}
+      </td>
+    </tr>`).join("");
+}
+
+/** Filter tabel arsip saat mengetik */
+function filterArsipTable() { renderArsipTable(); }
+
+/** Bangun opsi filter kategori dari data yang ada */
+function buildKategoriFilter() {
+  const cats = [...new Set(allArsip.map(a => a.kategori).filter(Boolean))].sort();
+  const sel  = document.getElementById("filterKategori");
+  const curr = sel.value;
+  sel.innerHTML = `<option value="">Semua Kategori</option>` +
+    cats.map(c => `<option value="${c}" ${c===curr?"selected":""}>${c}</option>`).join("");
+}
+
+// ────────────────────────────────────────────────
+//  UPLOAD ARSIP
+// ────────────────────────────────────────────────
+
+let selectedFile = null; // File object
+
+/** Handle pilih file dari input */
+function handleFileSelect(event) {
+  const file = event.target.files[0];
+  if (file) validateAndSetFile(file);
+}
+
+/** Drag & drop handlers */
+function handleDragOver(e)  { e.preventDefault(); e.currentTarget.classList.add("drag-over"); }
+function handleDragLeave(e) { e.currentTarget.classList.remove("drag-over"); }
+function handleDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove("drag-over");
+  const file = e.dataTransfer.files[0];
+  if (file) validateAndSetFile(file);
+}
+
+/** Validasi & tampilkan preview file */
+function validateAndSetFile(file) {
+  const allowedTypes = [
+    "application/pdf",
+    "image/jpeg",
+    "image/png",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ];
+  const maxSize = 5 * 1024 * 1024; // 5 MB
+
+  if (!allowedTypes.includes(file.type)) {
+    showToast("Format file tidak didukung. Gunakan PDF, JPG, PNG, atau DOCX.", "error");
+    return;
+  }
+  if (file.size > maxSize) {
+    showToast(`Ukuran file melebihi 5 MB (${formatSize(file.size)}).`, "error");
+    return;
+  }
+
+  selectedFile = file;
+  document.getElementById("fileIcon").textContent = fileIcon(file.name);
+  document.getElementById("fileName").textContent = file.name;
+  document.getElementById("fileSize").textContent = formatSize(file.size);
+  document.getElementById("filePreview").classList.remove("hidden");
+  document.getElementById("uploadArea").classList.add("hidden");
+}
+
+/** Hapus file yang dipilih */
+function clearFile() {
+  selectedFile = null;
+  document.getElementById("fileInput").value = "";
+  document.getElementById("filePreview").classList.add("hidden");
+  document.getElementById("uploadArea").classList.remove("hidden");
+}
+
+/** Reset seluruh form upload */
+function resetUploadForm() {
+  clearFile();
+  document.getElementById("inputNamaDok").value    = "";
+  document.getElementById("inputKategori").value   = "";
+  if (currentUser && currentUser.role !== "admin") {
+    document.getElementById("inputDivisiArsip").value = "";
+  }
+}
+
+/** Proses upload: baca base64 → kirim ke backend */
+function handleUpload() {
+  const namaDokumen = document.getElementById("inputNamaDok").value.trim();
+  const kategori    = document.getElementById("inputKategori").value.trim();
+  const divisi      = document.getElementById("inputDivisiArsip").value;
+
+  // Validasi form
+  if (!selectedFile) {
+    showToast("Pilih file terlebih dahulu.", "error"); return;
+  }
+  if (!namaDokumen) {
+    showToast("Nama dokumen wajib diisi.", "error"); return;
+  }
+  if (!kategori) {
+    showToast("Kategori wajib diisi.", "error"); return;
+  }
+  if (!divisi) {
+    showToast("Divisi wajib dipilih.", "error"); return;
+  }
+
+  // Baca file sebagai base64
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64Full = e.target.result;
+    // Hapus prefix "data:mime/type;base64,"
+    const base64Data = base64Full.split(",")[1];
+
+    // Tampilkan progress
+    const progressWrap = document.getElementById("progressWrap");
+    const progressBar  = document.getElementById("progressBar");
+    progressWrap.classList.remove("hidden");
+    progressBar.style.width = "30%";
+
+    const uploadBtn = document.getElementById("uploadBtn");
+    uploadBtn.disabled = true;
+
+    showLoading("Mengupload file ke Drive...");
+    progressBar.style.width = "60%";
+
+    google.script.run
+      .withSuccessHandler(res => {
+        hideLoading();
+        progressBar.style.width = "100%";
+        uploadBtn.disabled = false;
+        setTimeout(() => {
+          progressWrap.classList.add("hidden");
+          progressBar.style.width = "0%";
+        }, 600);
+
+        if (res.success) {
+          showToast(`Arsip berhasil disimpan! ID: ${res.arsipId}`, "success");
+          resetUploadForm();
+          loadArsip(); // Refresh data
+        } else {
+          showToast(res.message || "Upload gagal.", "error");
+        }
+      })
+      .withFailureHandler(err => {
+        hideLoading();
+        uploadBtn.disabled = false;
+        progressBar.style.width = "0%";
+        progressWrap.classList.add("hidden");
+        showToast("Koneksi gagal saat upload.", "error");
+        console.error(err);
+      })
+      .uploadFile({
+        fileName    : selectedFile.name,
+        mimeType    : selectedFile.type,
+        base64Data  : base64Data,
+        namaDokumen : namaDokumen,
+        kategori    : kategori,
+        divisi      : divisi,
+        createdBy   : currentUser.nama,
+      });
+  };
+  reader.readAsDataURL(selectedFile);
+}
+
+// ────────────────────────────────────────────────
+//  DATA: USERS
+// ────────────────────────────────────────────────
+
+/** Load daftar user dari backend */
+function loadUsers() {
+  if (!currentUser || currentUser.role !== "superadmin") return;
+
+  showLoading("Memuat data pengguna...");
+  google.script.run
+    .withSuccessHandler(res => {
+      hideLoading();
+      if (res.success) {
+        allUsers = res.data || [];
+        renderUserTable();
+        renderDashboard();
+      } else {
+        showToast(res.message || "Gagal memuat data pengguna.", "error");
+      }
+    })
+    .withFailureHandler(err => {
+      hideLoading();
+      showToast("Koneksi gagal saat memuat user.", "error");
+      console.error(err);
+    })
+    .getUsers();
+}
+
+/** Render tabel pengguna */
+function renderUserTable() {
+  const search = (document.getElementById("searchUser").value || "").toLowerCase();
+  let data = allUsers.filter(u =>
+    !search ||
+    u.nama?.toLowerCase().includes(search) ||
+    u.username?.toLowerCase().includes(search) ||
+    u.divisi?.toLowerCase().includes(search)
+  );
+
+  const tbody = document.getElementById("userTableBody");
+  if (data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6">
+      <div class="empty-state">
+        <div class="icon">👤</div>
+        <p>Tidak ada data pengguna.</p>
+      </div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = data.map((u, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>
+        <div style="font-weight:500">${u.nama}</div>
+        <div style="font-size:.72rem;color:var(--text-muted)">${u.id}</div>
+      </td>
+      <td><code style="font-family:var(--font-mono);font-size:.8rem">${u.username}</code></td>
+      <td>
+        ${u.role === "superadmin"
+          ? '<span class="badge badge-purple">Super Admin</span>'
+          : '<span class="badge badge-green">Admin</span>'}
+      </td>
+      <td>${divisionBadge(u.divisi)}</td>
+      <td>
+        <div class="actions-cell">
+          <button class="btn btn-warning btn-sm" onclick="openUserModal('${u.id}')">✏️ Edit</button>
+          <button class="btn btn-danger  btn-sm" onclick="confirmDeleteUser('${u.id}', '${escHtml(u.nama)}')">🗑 Hapus</button>
+        </div>
+      </td>
+    </tr>`).join("");
+}
+
+/** Filter tabel user saat mengetik */
+function filterUserTable() { renderUserTable(); }
+
+/** Escape HTML untuk mencegah XSS */
+function escHtml(str) {
+  if (!str) return "";
+  return str.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ────────────────────────────────────────────────
+//  MODAL: TAMBAH / EDIT USER
+// ────────────────────────────────────────────────
+
+/** Buka modal (null = tambah baru, id = edit) */
+function openUserModal(userId = null) {
+  editingUserId = userId;
+  const isEdit  = Boolean(userId);
+
+  document.getElementById("modalTitle").textContent    = isEdit ? "✏️ Edit Pengguna" : "➕ Tambah Pengguna";
+  document.getElementById("passwordLabel").innerHTML   = isEdit
+    ? "Password <span style='color:var(--text-muted);font-size:.75rem'>(kosongkan jika tidak diganti)</span>"
+    : "Password <span style='color:var(--danger)'>*</span>";
+  document.getElementById("passwordHint").textContent  = isEdit ? "Kosongkan jika tidak ingin mengubah password." : "";
+
+  // Reset form
+  document.getElementById("formNama").value     = "";
+  document.getElementById("formUsername").value = "";
+  document.getElementById("formPassword").value = "";
+  document.getElementById("formRole").value     = "";
+  document.getElementById("formDivisi").value   = "";
+  document.getElementById("editUserId").value   = userId || "";
+  document.getElementById("divisiGroup").style.display = "";
+
+  // Isi data jika edit
+  if (isEdit) {
+    const user = allUsers.find(u => u.id === userId);
+    if (!user) { showToast("Data pengguna tidak ditemukan.", "error"); return; }
+    document.getElementById("formNama").value     = user.nama;
+    document.getElementById("formUsername").value = user.username;
+    document.getElementById("formRole").value     = user.role;
+    document.getElementById("formDivisi").value   = user.divisi || "";
+    handleRoleChange();
+  }
+
+  document.getElementById("userModal").classList.remove("hidden");
+  document.getElementById("formNama").focus();
+}
+
+/** Tutup modal user */
+function closeUserModal() {
+  document.getElementById("userModal").classList.add("hidden");
+  editingUserId = null;
+}
+
+/** Tampilkan/sembunyikan field divisi sesuai role */
+function handleRoleChange() {
+  const role = document.getElementById("formRole").value;
+  document.getElementById("divisiGroup").style.display = role === "superadmin" ? "none" : "";
+  if (role === "superadmin") document.getElementById("formDivisi").value = "";
+}
+
+/** Simpan user (tambah atau edit) */
+function saveUser() {
+  const nama     = document.getElementById("formNama").value.trim();
+  const username = document.getElementById("formUsername").value.trim();
+  const password = document.getElementById("formPassword").value.trim();
+  const role     = document.getElementById("formRole").value;
+  const divisi   = document.getElementById("formDivisi").value;
+  const isEdit   = Boolean(editingUserId);
+
+  // Validasi dasar
+  if (!nama)     { showToast("Nama lengkap wajib diisi.", "error"); return; }
+  if (!username) { showToast("Username wajib diisi.", "error"); return; }
+  if (!isEdit && !password) { showToast("Password wajib diisi.", "error"); return; }
+  if (!role)     { showToast("Role wajib dipilih.", "error"); return; }
+  if (role === "admin" && !divisi) { showToast("Divisi wajib dipilih untuk Admin.", "error"); return; }
+
+  const data = { nama, username, password, role, divisi };
+  const btn  = document.getElementById("saveUserBtn");
+  btn.disabled = true;
+
+  showLoading(isEdit ? "Memperbarui data..." : "Menyimpan pengguna...");
+
+  const fn = isEdit
+    ? (cb => google.script.run.withSuccessHandler(cb).withFailureHandler(errCb).updateUser({ id: editingUserId, ...data }))
+    : (cb => google.script.run.withSuccessHandler(cb).withFailureHandler(errCb).addUser(data));
+
+  const errCb = err => {
+    hideLoading();
+    btn.disabled = false;
+    showToast("Koneksi gagal.", "error");
+    console.error(err);
+  };
+
+  fn(res => {
+    hideLoading();
+    btn.disabled = false;
+    if (res.success) {
+      showToast(res.message, "success");
+      closeUserModal();
+      loadUsers();
+    } else {
+      showToast(res.message || "Gagal menyimpan.", "error");
+    }
+  });
+}
+
+/** Konfirmasi hapus user */
+function confirmDeleteUser(userId, userName) {
+  document.getElementById("confirmMessage").textContent =
+    `Apakah Anda yakin ingin menghapus pengguna "${userName}"?`;
+  confirmCallback = () => deleteUser(userId);
+  document.getElementById("confirmDeleteBtn").onclick = () => {
+    closeConfirmModal();
+    if (confirmCallback) confirmCallback();
+  };
+  document.getElementById("confirmModal").classList.remove("hidden");
+}
+
+/** Hapus user */
+function deleteUser(userId) {
+  showLoading("Menghapus pengguna...");
+  google.script.run
+    .withSuccessHandler(res => {
+      hideLoading();
+      if (res.success) {
+        showToast(res.message, "success");
+        loadUsers();
+      } else {
+        showToast(res.message || "Gagal menghapus.", "error");
+      }
+    })
+    .withFailureHandler(err => {
+      hideLoading();
+      showToast("Koneksi gagal saat menghapus.", "error");
+      console.error(err);
+    })
+    .deleteUser(userId);
+}
+
+function closeConfirmModal() {
+  document.getElementById("confirmModal").classList.add("hidden");
+  confirmCallback = null;
+}
+
+/** Tutup modal jika klik overlay */
+function closeModalOutside(event, modalId = "userModal") {
+  if (event.target === document.getElementById(modalId)) {
+    if (modalId === "userModal") closeUserModal();
+    else closeConfirmModal();
+  }
+}
+
+// ────────────────────────────────────────────────
+//  DASHBOARD
+// ────────────────────────────────────────────────
+
+/** Render data di halaman Dashboard */
+function renderDashboard() {
+  if (!currentUser) return;
+
+  // Welcome
+  document.getElementById("welcomeName").textContent = currentUser.nama.split(" ")[0];
+  document.getElementById("welcomeInfo").textContent = currentUser.role === "superadmin"
+    ? "Anda login sebagai Super Admin. Akses penuh tersedia."
+    : `Anda login sebagai Admin Divisi ${currentUser.divisi || "–"}.`;
+
+  // Stats arsip
+  const now  = new Date();
+  const m    = now.getMonth();
+  const y    = now.getFullYear();
+  const thisMonth = allArsip.filter(a => {
+    if (!a.timestamp) return false;
+    const d = new Date(a.timestamp);
+    return d.getMonth() === m && d.getFullYear() === y;
+  });
+
+  document.getElementById("statTotalArsip").textContent   = allArsip.length;
+  document.getElementById("statArsipBulanIni").textContent = thisMonth.length;
+  document.getElementById("statDivisi").textContent =
+    currentUser.divisi || (currentUser.role === "superadmin" ? "Semua" : "–");
+
+  // Stats user (hanya superadmin)
+  if (currentUser.role === "superadmin") {
+    document.getElementById("statTotalUsers").textContent = allUsers.length;
+  }
+
+  // Tabel arsip terbaru (5 data)
+  const recent = [...allArsip].slice(0, 5);
+  const tbody  = document.getElementById("recentArsipBody");
+  if (recent.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p>Belum ada data arsip.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = recent.map((a, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td class="truncate" style="max-width:180px" title="${a.nama_dokumen}">${a.nama_dokumen}</td>
+      <td><span class="badge badge-blue">${a.kategori || "–"}</span></td>
+      <td>${divisionBadge(a.divisi)}</td>
+      <td style="white-space:nowrap;font-size:.75rem">${formatDate(a.timestamp)}</td>
+      <td>
+        ${a.file_url
+          ? `<a class="file-link" href="${a.file_url}" target="_blank">${fileIcon(a.file_name)} Buka</a>`
+          : "–"}
+      </td>
+    </tr>`).join("");
+}
+
+// ────────────────────────────────────────────────
+//  REGISTER SUPER ADMIN
+// ────────────────────────────────────────────────
+
+function showRegisterForm() {
+  document.getElementById("loginCard").classList.add("hidden");
+  document.getElementById("registerCard").classList.remove("hidden");
+  // Reset form
+  ["regNama","regUsername","regPassword","regConfirm"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  document.getElementById("registerError").style.display = "none";
+  document.getElementById("registerSuccess").style.display = "none";
+}
+
+function showLoginForm() {
+  document.getElementById("registerCard").classList.add("hidden");
+  document.getElementById("loginCard").classList.remove("hidden");
+}
+
+function handleRegister() {
+  const nama     = document.getElementById("regNama").value.trim();
+  const username = document.getElementById("regUsername").value.trim();
+  const password = document.getElementById("regPassword").value.trim();
+  const confirm  = document.getElementById("regConfirm").value.trim();
+  const errEl    = document.getElementById("registerError");
+  const sucEl    = document.getElementById("registerSuccess");
+
+  errEl.style.display = "none";
+  sucEl.style.display = "none";
+
+  if (!nama || !username || !password || !confirm) {
+    errEl.textContent   = "Semua field wajib diisi.";
+    errEl.style.display = "block";
+    return;
+  }
+  if (username.length < 3) {
+    errEl.textContent   = "Username minimal 3 karakter.";
+    errEl.style.display = "block";
+    return;
+  }
+  if (password.length < 6) {
+    errEl.textContent   = "Password minimal 6 karakter.";
+    errEl.style.display = "block";
+    return;
+  }
+  if (password !== confirm) {
+    errEl.textContent   = "Konfirmasi password tidak cocok.";
+    errEl.style.display = "block";
+    return;
+  }
+
+  const btn = document.getElementById("registerBtn");
+  btn.disabled = true;
+  showLoading("Mendaftarkan Super Admin...");
+
+  google.script.run
+    .withSuccessHandler(res => {
+      hideLoading();
+      btn.disabled = false;
+      if (res.success) {
+        sucEl.textContent   = res.message + " Silakan login.";
+        sucEl.style.display = "block";
+        setTimeout(() => {
+          showLoginForm();
+          document.getElementById("loginUsername").value = username;
+          document.getElementById("loginPassword").focus();
+        }, 2200);
+      } else {
+        errEl.textContent   = res.message || "Pendaftaran gagal.";
+        errEl.style.display = "block";
+      }
+    })
+    .withFailureHandler(err => {
+      hideLoading();
+      btn.disabled = false;
+      errEl.textContent   = "Koneksi gagal. Coba lagi.";
+      errEl.style.display = "block";
+      console.error("registerSuperAdmin error:", err);
+    })
+    .registerSuperAdmin({ nama, username, password });
+}
+
+// ────────────────────────────────────────────────
+//  DATA: KATEGORI ARSIP
+// ────────────────────────────────────────────────
+
+function loadKategori() {
+  if (!currentUser || currentUser.role !== "superadmin") return;
+  showLoading("Memuat kategori...");
+  google.script.run
+    .withSuccessHandler(res => {
+      hideLoading();
+      if (res.success) {
+        allKategori = res.data || [];
+        renderKategoriTable();
+      } else {
+        showToast(res.message || "Gagal memuat kategori.", "error");
+      }
+    })
+    .withFailureHandler(err => {
+      hideLoading();
+      showToast("Koneksi gagal.", "error");
+      console.error(err);
+    })
+    .getKategoriArsip();
+}
+
+function renderKategoriTable() {
+  const search = (document.getElementById("searchKategori").value || "").toLowerCase();
+  const data   = allKategori.filter(k =>
+    !search || k.nama_kategori?.toLowerCase().includes(search) || k.deskripsi?.toLowerCase().includes(search)
+  );
+  const tbody = document.getElementById("kategoriTableBody");
+  if (data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">🏷️</div><p>Belum ada kategori.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map((k, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><code style="font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)">${k.id}</code></td>
+      <td style="font-weight:500">${k.nama_kategori}</td>
+      <td style="color:var(--text-muted)">${k.deskripsi || "–"}</td>
+      <td style="white-space:nowrap;font-size:.75rem">${formatDate(k.created_at)}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="confirmDeleteKategori('${k.id}','${escHtml(k.nama_kategori)}')">🗑 Hapus</button>
+      </td>
+    </tr>`).join("");
+}
+
+function filterKategoriTable() { renderKategoriTable(); }
+
+function openKategoriModal() {
+  document.getElementById("formKategoriNama").value = "";
+  document.getElementById("formKategoriDesk").value = "";
+  document.getElementById("kategoriModal").classList.remove("hidden");
+  document.getElementById("formKategoriNama").focus();
+}
+
+function closeKategoriModal() {
+  document.getElementById("kategoriModal").classList.add("hidden");
+}
+
+function saveKategori() {
+  const nama  = document.getElementById("formKategoriNama").value.trim();
+  const desk  = document.getElementById("formKategoriDesk").value.trim();
+  if (!nama) { showToast("Nama kategori wajib diisi.", "error"); return; }
+
+  const btn = document.getElementById("saveKategoriBtn");
+  btn.disabled = true;
+  showLoading("Menyimpan kategori...");
+
+  google.script.run
+    .withSuccessHandler(res => {
+      hideLoading();
+      btn.disabled = false;
+      if (res.success) {
+        showToast(res.message, "success");
+        closeKategoriModal();
+        loadKategori();
+      } else {
+        showToast(res.message || "Gagal menyimpan.", "error");
+      }
+    })
+    .withFailureHandler(err => {
+      hideLoading();
+      btn.disabled = false;
+      showToast("Koneksi gagal.", "error");
+      console.error(err);
+    })
+    .addKategoriArsip({ namaKategori: nama, deskripsi: desk });
+}
+
+function confirmDeleteKategori(katId, katName) {
+  document.getElementById("confirmMessage").textContent =
+    `Apakah Anda yakin ingin menghapus kategori "${katName}"?`;
+  confirmCallback = () => {
+    showLoading("Menghapus kategori...");
+    google.script.run
+      .withSuccessHandler(res => {
+        hideLoading();
+        if (res.success) { showToast(res.message, "success"); loadKategori(); }
+        else showToast(res.message || "Gagal menghapus.", "error");
+      })
+      .withFailureHandler(err => { hideLoading(); showToast("Koneksi gagal.", "error"); console.error(err); })
+      .deleteKategoriArsip(katId);
+  };
+  document.getElementById("confirmDeleteBtn").onclick = () => {
+    closeConfirmModal();
+    if (confirmCallback) confirmCallback();
+  };
+  document.getElementById("confirmModal").classList.remove("hidden");
+}
+
+// ────────────────────────────────────────────────
+//  DATA: RIWAYAT DIBAGIKAN
+// ────────────────────────────────────────────────
+
+function loadRiwayat() {
+  if (!currentUser || currentUser.role !== "superadmin") return;
+  showLoading("Memuat riwayat...");
+  google.script.run
+    .withSuccessHandler(res => {
+      hideLoading();
+      if (res.success) {
+        renderRiwayatTable(res.data || []);
+      } else {
+        showToast(res.message || "Gagal memuat riwayat.", "error");
+      }
+    })
+    .withFailureHandler(err => {
+      hideLoading();
+      showToast("Koneksi gagal.", "error");
+      console.error(err);
+    })
+    .getRiwayatDibagikan();
+}
+
+function renderRiwayatTable(data) {
+  const tbody = document.getElementById("riwayatTableBody");
+  if (data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="icon">🔗</div><p>Belum ada riwayat berbagi arsip.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><code style="font-family:var(--font-mono);font-size:.7rem;color:var(--text-muted)">${r.arsip_id || "–"}</code></td>
+      <td style="font-weight:500">${r.nama_dokumen || "–"}</td>
+      <td>${r.dibagikan_oleh || "–"}</td>
+      <td>${r.dibagikan_ke || "–"}</td>
+      <td style="color:var(--text-muted)">${r.catatan || "–"}</td>
+      <td style="white-space:nowrap;font-size:.75rem">${formatDate(r.timestamp)}</td>
+    </tr>`).join("");
+}
+
+// ────────────────────────────────────────────────
+//  DATA: LOG AKSES
+// ────────────────────────────────────────────────
+
+function loadLogAkses() {
+  if (!currentUser || currentUser.role !== "superadmin") return;
+  showLoading("Memuat log akses...");
+  google.script.run
+    .withSuccessHandler(res => {
+      hideLoading();
+      if (res.success) {
+        renderLogTable(res.data || []);
+      } else {
+        showToast(res.message || "Gagal memuat log.", "error");
+      }
+    })
+    .withFailureHandler(err => {
+      hideLoading();
+      showToast("Koneksi gagal.", "error");
+      console.error(err);
+    })
+    .getLogAkses();
+}
+
+function renderLogTable(data) {
+  const tbody = document.getElementById("logAksesTableBody");
+  if (data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><div class="icon">📜</div><p>Belum ada log akses.</p></div></td></tr>`;
+    return;
+  }
+  const aksiColor = { LOGIN: "badge-green", REGISTER: "badge-purple", UPLOAD: "badge-blue", DELETE: "badge-orange", LOGOUT: "badge-gray" };
+  tbody.innerHTML = data.map((l, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td><code style="font-family:var(--font-mono);font-size:.8rem">${l.username || "–"}</code></td>
+      <td><span class="badge ${aksiColor[l.aksi] || "badge-gray"}">${l.aksi || "–"}</span></td>
+      <td style="color:var(--text-muted)">${l.keterangan || "–"}</td>
+      <td style="white-space:nowrap;font-size:.75rem">${formatDate(l.timestamp)}</td>
+    </tr>`).join("");
+}
+
+// helper closeModalOutside for kategoriModal
+const _origCloseModalOutside = closeModalOutside;
+function closeModalOutside(event, modalId = "userModal") {
+  if (modalId === "kategoriModal") {
+    if (event.target === document.getElementById("kategoriModal")) closeKategoriModal();
+    return;
+  }
+  _origCloseModalOutside(event, modalId);
+}
+
+</script>
+</body>
+</html>
